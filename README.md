@@ -4,6 +4,8 @@ Prueba tecnica realizada en Spring boot
 Dejo por aqui el trello para ver las historias de usuario que se van realizando:
 https://trello.com/b/GxXooFFw/backend-technical-test
 
+Una vez el proyecto levantado podemos ver visualmente las consultas mediante esta pagina: http://localhost:8080/swagger-ui/index.html
+
 # Stack
 
 - Java 21
