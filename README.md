@@ -6,8 +6,6 @@ https://trello.com/b/GxXooFFw/backend-technical-test
 
 # Stack
 
-----
-
 - Java 21
 - Spring Boot
 - Spring Security
@@ -17,8 +15,6 @@ https://trello.com/b/GxXooFFw/backend-technical-test
 - JPA
 
 ## Variables de entorno
-
----
 
 Crea un archivo `.env` en la raiz del proyecto con los siguientes parametros:
 
