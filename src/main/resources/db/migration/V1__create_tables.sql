@@ -7,8 +7,8 @@ CREATE TABLE courses (
     CONSTRAINT chk_courses_price CHECK (price > 0)
 );
 
-CREATE TABLE users (
-    user_id UUID PRIMARY KEY DEFAULT uuidv7(),
+CREATE TABLE students (
+    student_id UUID PRIMARY KEY DEFAULT uuidv7(),
     name VARCHAR(120) NOT NULL,
     surnames VARCHAR(120) NOT NULL,
     email VARCHAR(255) NOT NULL,
@@ -34,24 +34,24 @@ CREATE TABLE users (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT uk_users_email UNIQUE (email),
-    CONSTRAINT fk_users_courses
+    CONSTRAINT uk_students_email UNIQUE (email),
+    CONSTRAINT fk_students_courses
         FOREIGN KEY (course_id) REFERENCES courses(course_id)
 );
 
-CREATE INDEX idx_users_course_id ON users(course_id);
+CREATE INDEX idx_students_course_id ON students(course_id);
 
 CREATE TABLE payments (
     payment_id   UUID PRIMARY KEY DEFAULT uuidv7(),
-    user_id      UUID        NOT NULL,
+    student_id   UUID        NOT NULL,
     amount       NUMERIC(10,2) NOT NULL,
     payment_date DATE          NOT NULL,
     concept      VARCHAR(255)  NOT NULL,
     created_at   TIMESTAMPTZ   NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT chk_payments_amount CHECK (amount > 0),
-    CONSTRAINT fk_payments_users
-        FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    CONSTRAINT fk_payments_students
+        FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_payments_user_id ON payments(user_id);
+CREATE INDEX idx_payments_student_id ON payments(student_id);

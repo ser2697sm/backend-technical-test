@@ -1,0 +1,39 @@
+package com.sergiomartinez.backendtechnicaltest.students.controllers;
+
+import com.sergiomartinez.backendtechnicaltest.students.service.StudentServiceImpl;
+import com.sergiomartinez.backendtechnicaltest.students.dto.CreateStudentRequestDTO;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@Slf4j
+@RestController
+@RequestMapping("/api/student")
+public class StudentController {
+
+
+    private final StudentServiceImpl studentService;
+
+    public StudentController(StudentServiceImpl userService) {
+        this.studentService = userService;
+    }
+
+//    @GetMapping()
+//    public ResponseEntity<?> getUsers() {
+//        return ResponseEntity.ok(userService.listUsers());
+//    }
+
+    @PostMapping()
+    public ResponseEntity<?> createStudent(@RequestBody @Valid CreateStudentRequestDTO createUserRequestDTO) {
+        return ResponseEntity.ok(studentService.createStudent(createUserRequestDTO));
+    }
+
+    @PutMapping("{id}")
+    public ResponseEntity<?> editStudent(@PathVariable UUID id,
+                                         @RequestBody @Valid CreateStudentRequestDTO createUserRequestDTO) {
+        return ResponseEntity.ok(studentService.editStudent(id,createUserRequestDTO));
+    }
+}

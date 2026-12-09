@@ -3,7 +3,7 @@ INSERT INTO courses (name, price) VALUES
     ('BACKEND',   1200.00),
     ('FULLSTACK', 2000.00);
 
-INSERT INTO users (
+INSERT INTO students (
     name, surnames, email, phone_number, birthdate, start_date,
     address_street, address_city, address_postal_code,
     emergency_contact_name, emergency_contact_phone,
@@ -45,17 +45,17 @@ VALUES
      (SELECT course_id FROM courses WHERE name = 'FRONTEND'),
      NULL, TRUE);
 
-INSERT INTO payments (user_id, amount, payment_date, concept)
+INSERT INTO payments (student_id, amount, payment_date, concept)
 VALUES
-    ((SELECT user_id FROM users WHERE email = 'ana.ruiz@example.com'),
+    ((SELECT student_id FROM students WHERE email = 'ana.ruiz@example.com'),
      1200.00, CURRENT_DATE - 5, 'Pago completo del curso'),
 
-    ((SELECT user_id FROM users WHERE email = 'carlos.gomez@example.com'),
+    ((SELECT student_id FROM students WHERE email = 'carlos.gomez@example.com'),
      400.00, CURRENT_DATE - 55, 'Matrícula'),
 
-    ((SELECT user_id FROM users WHERE email = 'lucia.martin@example.com'),
+    ((SELECT student_id FROM students WHERE email = 'lucia.martin@example.com'),
      500.00, CURRENT_DATE - 170, 'Matrícula'),
-    ((SELECT user_id FROM users WHERE email = 'lucia.martin@example.com'),
+    ((SELECT student_id FROM students WHERE email = 'lucia.martin@example.com'),
      500.00, CURRENT_DATE - 140, 'Segundo plazo'),
-    ((SELECT user_id FROM users WHERE email = 'lucia.martin@example.com'),
+    ((SELECT student_id FROM students WHERE email = 'lucia.martin@example.com'),
      500.00, CURRENT_DATE - 110, 'Tercer plazo');

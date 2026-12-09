@@ -1,13 +1,10 @@
-package com.sergiomartinez.backendtechnicaltest.users.dto;
+package com.sergiomartinez.backendtechnicaltest.students.dto;
 
-import com.sergiomartinez.backendtechnicaltest.courses.entity.CoursesEntity;
+import com.sergiomartinez.backendtechnicaltest.courses.dto.CourseDTO;
 
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.util.UUID;
 
-public record UserResponseDTO(
-        UUID id,
+public record CreateStudentRequestDTO(
         String name,
         String surnames,
         String email,
@@ -19,9 +16,7 @@ public record UserResponseDTO(
         String address_postal_code,
         String emergency_contact_name,
         String emergency_contact_phone,
-        CoursesEntity course,
+        CourseDTO course,
         String notes,
-        boolean active,
-        OffsetDateTime createdAt,
-        OffsetDateTime updatedAt
+        boolean active
 ) {}

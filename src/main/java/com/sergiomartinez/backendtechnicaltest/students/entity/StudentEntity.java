@@ -1,4 +1,4 @@
-package com.sergiomartinez.backendtechnicaltest.users.entity;
+package com.sergiomartinez.backendtechnicaltest.students.entity;
 
 import com.sergiomartinez.backendtechnicaltest.courses.entity.CoursesEntity;
 import com.sergiomartinez.backendtechnicaltest.payments.entity.PaymentsEntity;
@@ -12,17 +12,17 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "users")
+@Table(name = "students")
 @Getter
 @Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class UsersEntity {
+public class StudentEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_id")
+    @Column(name = "student_id")
     private UUID id;
     @Column(nullable = false)
     private String name;
