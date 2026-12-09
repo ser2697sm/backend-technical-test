@@ -1,5 +1,6 @@
 package com.sergiomartinez.backendtechnicaltest.students.controllers;
 
+import com.sergiomartinez.backendtechnicaltest.payments.dto.PaymentRequestDTO;
 import com.sergiomartinez.backendtechnicaltest.students.service.StudentServiceImpl;
 import com.sergiomartinez.backendtechnicaltest.students.dto.CreateStudentRequestDTO;
 import jakarta.validation.Valid;
@@ -41,6 +42,11 @@ public class StudentController {
     @DeleteMapping("{id}")
     public ResponseEntity<?> deleteStudent(@PathVariable UUID id) {
         return ResponseEntity.status(HttpStatus.OK).body(studentService.deleteStudent(id));
-        //return ResponseEntity.ok(studentService.deleteStudent(id));
+    }
+
+    @PostMapping("/pago/{id}")
+    public ResponseEntity<?> editStudent(@PathVariable UUID id,
+                                         @RequestBody @Valid PaymentRequestDTO paymentRequestDTO) {
+        return ResponseEntity.ok(studentService.makeAPayment(id,paymentRequestDTO));
     }
 }
