@@ -56,6 +56,14 @@ public class StudentServiceImpl {
         return toStudentDto(studentDb);
     }
 
+    public String deleteStudent(UUID id) {
+        StudentEntity studentDb = studentRepository.findById(id).orElseThrow(
+                () -> new IllegalArgumentException("Student not found: " + id));
+        studentRepository.deleteById(studentDb.getId());
+
+        return "Student with ID removed: " + id;
+    }
+
     private StudentEntity editStudentEntity(CreateStudentRequestDTO createStudentRequestDTO, StudentEntity studentDb, CoursesEntity course) {
         studentDb.setName(createStudentRequestDTO.name());
         studentDb.setSurnames(createStudentRequestDTO.surnames());

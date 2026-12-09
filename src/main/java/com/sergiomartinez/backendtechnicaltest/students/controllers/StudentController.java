@@ -4,6 +4,7 @@ import com.sergiomartinez.backendtechnicaltest.students.service.StudentServiceIm
 import com.sergiomartinez.backendtechnicaltest.students.dto.CreateStudentRequestDTO;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,5 +36,11 @@ public class StudentController {
     public ResponseEntity<?> editStudent(@PathVariable UUID id,
                                          @RequestBody @Valid CreateStudentRequestDTO createUserRequestDTO) {
         return ResponseEntity.ok(studentService.editStudent(id,createUserRequestDTO));
+    }
+
+    @DeleteMapping("{id}")
+    public ResponseEntity<?> deleteStudent(@PathVariable UUID id) {
+        return ResponseEntity.status(HttpStatus.OK).body(studentService.deleteStudent(id));
+        //return ResponseEntity.ok(studentService.deleteStudent(id));
     }
 }
