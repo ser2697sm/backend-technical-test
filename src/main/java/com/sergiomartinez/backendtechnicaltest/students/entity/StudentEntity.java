@@ -53,7 +53,7 @@ public class StudentEntity {
     @JoinColumn(name = "course_id", nullable = false)
     private CoursesEntity course;
 
-    @OneToMany(mappedBy = "students", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("paymentDate DESC")
     @Builder.Default
     private List<PaymentsEntity> payments = new ArrayList<>();

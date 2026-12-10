@@ -45,17 +45,17 @@ VALUES
      (SELECT course_id FROM courses WHERE name = 'FRONTEND'),
      NULL, TRUE);
 
-INSERT INTO payments (student_id, amount, payment_date, concept)
+INSERT INTO payments (student_id, amount, status_payment,payment_date, concept)
 VALUES
     ((SELECT student_id FROM students WHERE email = 'ana.ruiz@example.com'),
-     1200.00, CURRENT_DATE - 5, 'Pago completo del curso'),
+     1200.00, 'PAID',CURRENT_DATE - 5, 'Pago completo del curso'),
 
     ((SELECT student_id FROM students WHERE email = 'carlos.gomez@example.com'),
-     400.00, CURRENT_DATE - 55, 'Matrícula'),
+     400.00,'PARTIALLY_PAID', CURRENT_DATE - 55, 'Matrícula'),
 
     ((SELECT student_id FROM students WHERE email = 'lucia.martin@example.com'),
-     500.00, CURRENT_DATE - 170, 'Matrícula'),
+     500.00,'PARTIALLY_PAID', CURRENT_DATE - 170, 'Matrícula'),
     ((SELECT student_id FROM students WHERE email = 'lucia.martin@example.com'),
-     500.00, CURRENT_DATE - 140, 'Segundo plazo'),
+     500.00, 'PARTIALLY_PAID', CURRENT_DATE - 140, 'Segundo plazo'),
     ((SELECT student_id FROM students WHERE email = 'lucia.martin@example.com'),
-     500.00, CURRENT_DATE - 110, 'Tercer plazo');
+     500.00, 'PARTIALLY_PAID', CURRENT_DATE - 110, 'Tercer plazo');

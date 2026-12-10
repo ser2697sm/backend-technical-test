@@ -11,13 +11,13 @@ import java.util.UUID;
 
 public interface StudentRepository extends JpaRepository<StudentEntity, UUID> {
 
-//        @Query("""
-//       SELECT u FROM UsersEntity u
-//       WHERE (LOWER(u.name) LIKE LOWER(CONCAT('%', :search, '%'))
-//           OR LOWER(u.surnames) LIKE LOWER(CONCAT('%', :search, '%')))
-//         AND u.active = :active
-//       """)
-//      List<StudentEntity> search(@Param("search")String search, @Param("active")boolean active);
+        @Query("""
+       SELECT u FROM StudentEntity u
+       WHERE (LOWER(u.name) LIKE LOWER(CONCAT('%', :search, '%'))
+           OR LOWER(u.surnames) LIKE LOWER(CONCAT('%', :search, '%')))
+         AND u.active = :active
+       """)
+      List<StudentEntity> search(@Param("search")String search, @Param("active")boolean active);
 
     boolean existsByEmail(String email);
 }

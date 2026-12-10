@@ -1,9 +1,12 @@
 package com.sergiomartinez.backendtechnicaltest.students.dto;
 
+import com.sergiomartinez.backendtechnicaltest.courses.CourseNameEnum;
 import com.sergiomartinez.backendtechnicaltest.courses.entity.CoursesEntity;
+import com.sergiomartinez.backendtechnicaltest.payments.dto.PaymentBasicResponseDTO;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 
 public record StudentResponseDTO(
@@ -19,7 +22,8 @@ public record StudentResponseDTO(
         String address_postal_code,
         String emergency_contact_name,
         String emergency_contact_phone,
-        CoursesEntity course,
+        CourseNameEnum course,
+        List<PaymentBasicResponseDTO> payments,
         String notes,
         boolean active,
         OffsetDateTime createdAt,

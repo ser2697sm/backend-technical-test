@@ -1,6 +1,6 @@
 package com.sergiomartinez.backendtechnicaltest.payments.entity;
 
-import com.sergiomartinez.backendtechnicaltest.courses.entity.CoursesEntity;
+import com.sergiomartinez.backendtechnicaltest.payments.StatusPaymentEnum;
 import com.sergiomartinez.backendtechnicaltest.students.entity.StudentEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -26,10 +26,14 @@ public class PaymentsEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "student_id", nullable = false)
-    private StudentEntity students;
+    private StudentEntity student;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
+
+    @Column(nullable = false, length = 20)
+    @Enumerated(EnumType.STRING)
+    private StatusPaymentEnum statusPayment;
 
     @Column(nullable = false)
     private LocalDate paymentDate;

@@ -45,13 +45,15 @@ CREATE TABLE payments (
     payment_id   UUID PRIMARY KEY DEFAULT uuidv7(),
     student_id   UUID        NOT NULL,
     amount       NUMERIC(10,2) NOT NULL,
+    status_payment VARCHAR(20) NOT NULL,
     payment_date DATE          NOT NULL,
     concept      VARCHAR(255)  NOT NULL,
     created_at   TIMESTAMPTZ   NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT chk_payments_amount CHECK (amount > 0),
+    --CONSTRAINT chk_payments_amount CHECK (amount > 0),
     CONSTRAINT fk_payments_students
-        FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE
+        FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
+    CONSTRAINT chk_payments_status_payment CHECK (status_payment IN ('PAID','PARTIALLY_PAID','WITHOUT_PAYING'))
 );
 
 CREATE INDEX idx_payments_student_id ON payments(student_id);

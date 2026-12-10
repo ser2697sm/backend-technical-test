@@ -45,8 +45,18 @@ public class StudentController {
     }
 
     @PostMapping("/pago/{id}")
-    public ResponseEntity<?> editStudent(@PathVariable UUID id,
-                                         @RequestBody @Valid PaymentRequestDTO paymentRequestDTO) {
+    public ResponseEntity<?> payStudent(@PathVariable UUID id,
+                                         @RequestBody @Valid PaymentRequestDTO paymentRequestDTO) throws Exception {
         return ResponseEntity.ok(studentService.makeAPayment(id,paymentRequestDTO));
+    }
+
+    @GetMapping("{id}")
+    public ResponseEntity<?> getStudent(@PathVariable UUID id) {
+        return ResponseEntity.status(HttpStatus.OK).body(studentService.detailUser(id));
+    }
+
+    @GetMapping()
+    public ResponseEntity<?> getStudent(@RequestParam String search,@RequestParam boolean active) {
+        return ResponseEntity.status(HttpStatus.OK).body(studentService.searchStudent(search,active));
     }
 }

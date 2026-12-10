@@ -1,22 +1,29 @@
 package com.sergiomartinez.backendtechnicaltest.students.service;
 
+import com.sergiomartinez.backendtechnicaltest.common.exception.BadRequestException;
+import com.sergiomartinez.backendtechnicaltest.common.exception.ResourceNotFoundException;
 import com.sergiomartinez.backendtechnicaltest.courses.CourseNameEnum;
 import com.sergiomartinez.backendtechnicaltest.courses.entity.CoursesEntity;
 import com.sergiomartinez.backendtechnicaltest.courses.repository.CourseRepository;
+import com.sergiomartinez.backendtechnicaltest.payments.StatusPaymentEnum;
+import com.sergiomartinez.backendtechnicaltest.payments.dto.PaymentBasicResponseDTO;
 import com.sergiomartinez.backendtechnicaltest.payments.dto.PaymentRequestDTO;
 import com.sergiomartinez.backendtechnicaltest.payments.dto.PaymentResponseDTO;
 import com.sergiomartinez.backendtechnicaltest.payments.entity.PaymentsEntity;
 import com.sergiomartinez.backendtechnicaltest.payments.repository.PaymentsRepository;
 import com.sergiomartinez.backendtechnicaltest.students.dto.CreateStudentRequestDTO;
+import com.sergiomartinez.backendtechnicaltest.students.dto.StudentPaymentResponseDTO;
 import com.sergiomartinez.backendtechnicaltest.students.dto.StudentResponseDTO;
 import com.sergiomartinez.backendtechnicaltest.students.entity.StudentEntity;
 import com.sergiomartinez.backendtechnicaltest.students.repository.StudentRepository;
-
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.UUID;
+import java.math.BigDecimal;
+import java.util.*;
 
+@Slf4j
 @Service
 @Transactional(readOnly = true)
 public class StudentServiceImpl {
@@ -31,11 +38,11 @@ public class StudentServiceImpl {
         this.courseRepository = courseRepository;
         this.paymentsRepository = paymentsRepository;
     }
-
+    @Transactional
     public StudentResponseDTO createStudent(CreateStudentRequestDTO createStudentRequestDTO) {
 
         CoursesEntity course = courseRepository.findByName(createStudentRequestDTO.course().name()).orElseThrow(
-                () -> new IllegalArgumentException("Course not found: " + createStudentRequestDTO.course())
+                () -> new ResourceNotFoundException("Course not found: " + createStudentRequestDTO.course())
         );
 
         StudentEntity student = buildStudent(createStudentRequestDTO,course);
@@ -44,44 +51,89 @@ public class StudentServiceImpl {
 
         return toStudentDto(student);
     }
-
+    @Transactional
     public StudentResponseDTO editStudent(UUID id,CreateStudentRequestDTO createStudentRequestDTO) {
 
         StudentEntity studentDb = studentRepository.findById(id).orElseThrow(
-                () -> new IllegalArgumentException("Student not found: " + id));
+                () -> new ResourceNotFoundException("Student not found: " + id));
 
         CoursesEntity course = courseRepository.findByName(createStudentRequestDTO.course().name()).orElseThrow(
-                () -> new IllegalArgumentException("Course not found: " + createStudentRequestDTO.course())
+                () -> new ResourceNotFoundException("Course not found: " + createStudentRequestDTO.course())
         );
 
         if (!studentDb.getEmail().equals(createStudentRequestDTO.email())
                 && studentRepository.existsByEmail(createStudentRequestDTO.email())) {
-            throw new IllegalArgumentException("Email already in use: " + createStudentRequestDTO.email());
+            throw new ResourceNotFoundException("Email already in use: " + createStudentRequestDTO.email());
         }
 
         studentRepository.save(editStudentEntity(createStudentRequestDTO, studentDb, course));
 
         return toStudentDto(studentDb);
     }
-
+    @Transactional
     public String deleteStudent(UUID id) {
         StudentEntity studentDb = studentRepository.findById(id).orElseThrow(
-                () -> new IllegalArgumentException("Student not found: " + id));
+                () -> new ResourceNotFoundException("Student not found: " + id));
         studentRepository.deleteById(studentDb.getId());
 
         return "Student with ID removed: " + id;
     }
 
     @Transactional
-    public PaymentResponseDTO makeAPayment(UUID id, PaymentRequestDTO paymentDto) {
+    public PaymentResponseDTO makeAPayment(UUID id, PaymentRequestDTO paymentDto) throws Exception {
+
         StudentEntity studentDb = studentRepository.findById(id).orElseThrow(
-                () -> new IllegalArgumentException("Student not found: " + id));
+                () -> new ResourceNotFoundException("Student not found: " + id));
+        List<PaymentsEntity> listPaymentdB = paymentsRepository.findByStudentId(studentDb.getId());
+
+        BigDecimal amount = BigDecimal.ZERO;
+
+        for( PaymentsEntity paymentdB:listPaymentdB) {
+            amount = paymentdB.getAmount().add(amount);
+        }
 
         PaymentsEntity payment = buildPayment(studentDb,paymentDto);
+        amount = paymentDto.amount().add(amount);
+        BigDecimal price = studentDb.getCourse().getPrice();
+
+        if(amount.compareTo(price) > 0) {
+            throw new BadRequestException("You cannot pay beyond the assigned course; there is no extra charge. : " + amount.subtract(price) + "€");
+        }else if(price.equals(amount)) {
+            payment.setStatusPayment(StatusPaymentEnum.PAID);
+            studentDb.setNotes("Paid");
+        } else if (price.compareTo(amount) > 0) {
+            payment.setStatusPayment(StatusPaymentEnum.PARTIALLY_PAID);
+            studentDb.setNotes("Remaining to be paid: " + price.subtract(amount));
+            //log.info("Te queda por pagar: {}",price.subtract(amount));
+        }else if(amount.equals(BigDecimal.ZERO)) {
+            payment.setStatusPayment(StatusPaymentEnum.WITHOUT_PAYING);
+            studentDb.setNotes("Awaiting payment");
+        }
 
         paymentsRepository.save(payment);
+        studentRepository.save(studentDb);
 
         return toPaymentDto(studentDb.getName(),studentDb.getCourse().getName(),payment);
+    }
+
+
+    public StudentPaymentResponseDTO detailUser(UUID id) {
+        StudentEntity studentDb = studentRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Student not found: " + id));
+
+        List<PaymentBasicResponseDTO> listPayment = studentDb.getPayments().stream()
+                      .map(this::toPaymentBasicDto)
+                        .toList();
+
+        return toStudentPaymentDto(studentDb,listPayment);
+    }
+
+    public List<StudentResponseDTO> searchStudent(String search,boolean active) {
+        List<StudentEntity> students = studentRepository.search(search,active);
+
+        return students.stream()
+                .map(this::toStudentDto)
+                .toList();
     }
 
     private StudentEntity editStudentEntity(CreateStudentRequestDTO createStudentRequestDTO, StudentEntity studentDb, CoursesEntity course) {
@@ -103,19 +155,19 @@ public class StudentServiceImpl {
         return studentDb;
     }
 
-    public void detailUser(UUID id) {
-
-    }
-
-//    public List<UserResponseDTO> listUsers() {
-//        List<UsersEntity> users = userRepository.findAll();
-//
-//        return users.stream()
-//                .map(this::toUserDto)
-//                .toList();
-//    }
-
     private StudentResponseDTO toStudentDto(StudentEntity student) {
+
+        List<PaymentBasicResponseDTO> listPayment = new ArrayList<>();
+            student.getPayments().forEach(payments -> {
+                listPayment.add(new PaymentBasicResponseDTO(
+                        payments.getId(),
+                        payments.getAmount(),
+                        payments.getStatusPayment(),
+                        payments.getPaymentDate(),
+                        payments.getConcept()
+                ));
+            });
+
         return new StudentResponseDTO(
                 student.getId(),
                 student.getName(),
@@ -129,11 +181,44 @@ public class StudentServiceImpl {
                 student.getAddressPostalCode(),
                 student.getEmergencyContactName(),
                 student.getEmergencyContactPhone(),
-                student.getCourse(),
+                student.getCourse().getName(),
+                listPayment,
                 student.getNotes(),
                 student.isActive(),
                 student.getCreatedAt(),
                 student.getUpdatedAt()
+        );
+    }
+
+    private StudentPaymentResponseDTO toStudentPaymentDto(StudentEntity student, List<PaymentBasicResponseDTO> listPayment) {
+        return new StudentPaymentResponseDTO(
+                student.getId(),
+                student.getName(),
+                student.getSurnames(),
+                student.getEmail(),
+                student.getPhoneNumber(),
+                student.getBirthdate(),
+                student.getStartDate(),
+                student.getAddressStreet(),
+                student.getAddressCity(),
+                student.getAddressPostalCode(),
+                student.getEmergencyContactName(),
+                student.getEmergencyContactPhone(),
+                listPayment,
+                student.getNotes(),
+                student.isActive(),
+                student.getCreatedAt(),
+                student.getUpdatedAt()
+        );
+    }
+
+    private PaymentBasicResponseDTO toPaymentBasicDto(PaymentsEntity payment) {
+        return new PaymentBasicResponseDTO(
+                payment.getId(),
+                payment.getAmount(),
+                payment.getStatusPayment(),
+                payment.getPaymentDate(),
+                payment.getConcept()
         );
     }
 
@@ -143,6 +228,7 @@ public class StudentServiceImpl {
                 name,
                 courseNameEnum,
                 payment.getAmount(),
+                payment.getStatusPayment(),
                 payment.getPaymentDate(),
                 payment.getConcept()
         );
@@ -169,7 +255,7 @@ public class StudentServiceImpl {
 
     private PaymentsEntity buildPayment(StudentEntity studentDb, PaymentRequestDTO paymentDto) {
         return PaymentsEntity.builder()
-                .students(studentDb)
+                .student(studentDb)
                 .amount(paymentDto.amount())
                 .paymentDate(paymentDto.paymentDate())
                 .concept(paymentDto.concept())
