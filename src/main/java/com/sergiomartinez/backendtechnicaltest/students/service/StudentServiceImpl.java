@@ -12,6 +12,7 @@ import com.sergiomartinez.backendtechnicaltest.payments.dto.PaymentResponseDTO;
 import com.sergiomartinez.backendtechnicaltest.payments.entity.PaymentsEntity;
 import com.sergiomartinez.backendtechnicaltest.payments.repository.PaymentsRepository;
 import com.sergiomartinez.backendtechnicaltest.students.dto.CreateStudentRequestDTO;
+import com.sergiomartinez.backendtechnicaltest.students.dto.SearchRequestDTO;
 import com.sergiomartinez.backendtechnicaltest.students.dto.StudentPaymentResponseDTO;
 import com.sergiomartinez.backendtechnicaltest.students.dto.StudentResponseDTO;
 import com.sergiomartinez.backendtechnicaltest.students.entity.StudentEntity;
@@ -21,6 +22,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 @Slf4j
@@ -128,8 +131,25 @@ public class StudentServiceImpl {
         return toStudentPaymentDto(studentDb,listPayment);
     }
 
-    public List<StudentResponseDTO> searchStudent(String search,boolean active) {
-        List<StudentEntity> students = studentRepository.search(search,active);
+    public List<StudentResponseDTO> searchStudent(SearchRequestDTO searchRequestDTO) {
+        List<StudentEntity> students = new ArrayList<>();
+        if(searchRequestDTO.active()) {
+            if(searchRequestDTO.name() != null && !searchRequestDTO.name().isBlank()) {
+                String decoded = URLDecoder.decode(searchRequestDTO.name(), StandardCharsets.UTF_8);
+                students = studentRepository.search(decoded);
+            }else if(searchRequestDTO.surname() != null && !searchRequestDTO.surname().isBlank()) {
+                String decoded = URLDecoder.decode(searchRequestDTO.surname(), StandardCharsets.UTF_8);
+                students = studentRepository.search(decoded);
+            }else if(searchRequestDTO.statusPaymentEnum() != null){
+                students = paymentsRepository.findByStatusPayment(searchRequestDTO.statusPaymentEnum())
+                        .stream()
+                        .map(PaymentsEntity::getStudent)
+                        .distinct()
+                        .toList();
+            }else if(searchRequestDTO.date() != null) {
+                students = studentRepository.findByStartDate(searchRequestDTO.date());
+            }
+        }
 
         return students.stream()
                 .map(this::toStudentDto)

@@ -1,6 +1,7 @@
 package com.sergiomartinez.backendtechnicaltest.students.controllers;
 
 import com.sergiomartinez.backendtechnicaltest.payments.dto.PaymentRequestDTO;
+import com.sergiomartinez.backendtechnicaltest.students.dto.SearchRequestDTO;
 import com.sergiomartinez.backendtechnicaltest.students.service.StudentServiceImpl;
 import com.sergiomartinez.backendtechnicaltest.students.dto.CreateStudentRequestDTO;
 import jakarta.validation.Valid;
@@ -55,8 +56,12 @@ public class StudentController {
         return ResponseEntity.status(HttpStatus.OK).body(studentService.detailUser(id));
     }
 
+//    @GetMapping()
+//    public ResponseEntity<?> searchStudent(@RequestParam String search,@RequestParam boolean active) {
+//        return ResponseEntity.status(HttpStatus.OK).body(studentService.searchStudent(search,active));
+//    }
     @GetMapping()
-    public ResponseEntity<?> getStudent(@RequestParam String search,@RequestParam boolean active) {
-        return ResponseEntity.status(HttpStatus.OK).body(studentService.searchStudent(search,active));
+    public ResponseEntity<?> searchStudent(SearchRequestDTO searchRequestDTO) {
+        return ResponseEntity.status(HttpStatus.OK).body(studentService.searchStudent(searchRequestDTO));
     }
 }
