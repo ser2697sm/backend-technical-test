@@ -1,10 +1,10 @@
 # backend-technical-test
-Prueba tecnica realizada en Spring boot
+Technical test built with Spring Boot.
 
-Dejo por aqui el trello para ver las historias de usuario que se van realizando:
+You can follow the user stories as they are completed on the Trello board:
 https://trello.com/b/GxXooFFw/backend-technical-test
 
-Una vez el proyecto levantado podemos ver visualmente las consultas mediante esta pagina: http://localhost:8080/swagger-ui/index.html
+Once the project is running, you can explore and try the API visually on this page: http://localhost:8080/swagger-ui/index.html
 
 # Stack
 
@@ -16,21 +16,42 @@ Una vez el proyecto levantado podemos ver visualmente las consultas mediante est
 - PostgreSQL
 - JPA
 
-## Variables de entorno
+## Environment variables
 
-Crea un archivo `.env` en la raiz del proyecto con los siguientes parametros:
+Create a `.env` file in the root of the project with the following parameters:
 
 ```env
-POSTGRES_DB=<nombre de tu base de datos>
-POSTGRES_USER=<nombre de usuario>
-POSTGRES_PASSWORD=<contraseña>
+POSTGRES_DB=<your database name>
+POSTGRES_USER=<username>
+POSTGRES_PASSWORD=<password>
 
 JWT_SECRET=your_secret
 JWT_EXPIRATION=86400000
 ```
-## Ejecutar el proyecto con docker
+
+You need to generate your own `JWT_SECRET`. This is how to do it:
+
+### Windows
+Run the following in PowerShell:
+
+```powershell
+$bytes = New-Object byte[] 64
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+```
+
+### macOS and Linux
+Run the following in the terminal:
+
+```bash
+openssl rand -base64 64 | tr -d '\n'
+```
+
+Copy the generated value into `JWT_SECRET`.
+
+
+## Run the project with Docker
 
 ```bash
 docker compose up --build -d
 ```
-
