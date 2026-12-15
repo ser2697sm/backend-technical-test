@@ -74,12 +74,10 @@ public class StudentServiceImpl {
         return toStudentDto(studentDb);
     }
     @Transactional
-    public String deleteStudent(UUID id) {
+    public void deleteStudent(UUID id) {
         StudentEntity studentDb = studentRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Student not found: " + id));
         studentRepository.deleteById(studentDb.getId());
-
-        return "Student with ID removed: " + id;
     }
 
     @Transactional

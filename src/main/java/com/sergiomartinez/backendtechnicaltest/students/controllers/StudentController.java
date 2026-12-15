@@ -24,31 +24,27 @@ public class StudentController {
         this.studentService = userService;
     }
 
-//    @GetMapping()
-//    public ResponseEntity<?> getUsers() {
-//        return ResponseEntity.ok(userService.listUsers());
-//    }
-
     @PostMapping()
     public ResponseEntity<?> createStudent(@RequestBody @Valid CreateStudentRequestDTO createUserRequestDTO) {
-        return ResponseEntity.ok(studentService.createStudent(createUserRequestDTO));
+        return ResponseEntity.status(HttpStatus.CREATED).body(studentService.createStudent(createUserRequestDTO));
     }
 
     @PutMapping("{id}")
     public ResponseEntity<?> editStudent(@PathVariable UUID id,
                                          @RequestBody @Valid CreateStudentRequestDTO createUserRequestDTO) {
-        return ResponseEntity.ok(studentService.editStudent(id,createUserRequestDTO));
+        return ResponseEntity.status(HttpStatus.OK).body(studentService.editStudent(id,createUserRequestDTO));
     }
 
     @DeleteMapping("{id}")
     public ResponseEntity<?> deleteStudent(@PathVariable UUID id) {
-        return ResponseEntity.status(HttpStatus.OK).body(studentService.deleteStudent(id));
+        studentService.deleteStudent(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/pago/{id}")
     public ResponseEntity<?> payStudent(@PathVariable UUID id,
                                          @RequestBody @Valid PaymentRequestDTO paymentRequestDTO) throws Exception {
-        return ResponseEntity.ok(studentService.makeAPayment(id,paymentRequestDTO));
+        return ResponseEntity.status(HttpStatus.OK).body(studentService.makeAPayment(id,paymentRequestDTO));
     }
 
     @GetMapping("{id}")
@@ -56,10 +52,6 @@ public class StudentController {
         return ResponseEntity.status(HttpStatus.OK).body(studentService.detailUser(id));
     }
 
-//    @GetMapping()
-//    public ResponseEntity<?> searchStudent(@RequestParam String search,@RequestParam boolean active) {
-//        return ResponseEntity.status(HttpStatus.OK).body(studentService.searchStudent(search,active));
-//    }
     @GetMapping()
     public ResponseEntity<?> searchStudent(SearchRequestDTO searchRequestDTO) {
         return ResponseEntity.status(HttpStatus.OK).body(studentService.searchStudent(searchRequestDTO));
