@@ -11,6 +11,8 @@ Once the project is running, you can explore and try the API visually on this pa
 - Java 21
 - Spring Boot
 - Spring Security
+- Flyway
+- Validation
 - JWT
 - Maven
 - PostgreSQL
