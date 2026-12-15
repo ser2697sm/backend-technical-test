@@ -57,3 +57,15 @@ CREATE TABLE payments (
 );
 
 CREATE INDEX idx_payments_student_id ON payments(student_id);
+
+CREATE TABLE academy_staff (
+    academy_staff_id UUID PRIMARY KEY DEFAULT uuidv7(),
+    name VARCHAR(120) NOT NULL,
+    surnames VARCHAR(120) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL,
+
+    CONSTRAINT uk_academy_staff_email UNIQUE (email),
+    CONSTRAINT chk_academyStaff_role CHECK (role IN ('ASSISTANT', 'MANAGER'))
+);

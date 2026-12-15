@@ -59,3 +59,9 @@ VALUES
      500.00, 'PARTIALLY_PAID', CURRENT_DATE - 140, 'Segundo plazo'),
     ((SELECT student_id FROM students WHERE email = 'lucia.martin@example.com'),
      500.00, 'PARTIALLY_PAID', CURRENT_DATE - 110, 'Tercer plazo');
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+INSERT INTO academy_staff (name, surnames, email, password, role) VALUES
+    ('Laura',  'García Pérez',  'manager@academy.com',   crypt('manager123',   gen_salt('bf', 10)), 'MANAGER'),
+    ('Daniel', 'López Ruiz',    'assistant@academy.com', crypt('assistant123', gen_salt('bf', 10)), 'ASSISTANT');

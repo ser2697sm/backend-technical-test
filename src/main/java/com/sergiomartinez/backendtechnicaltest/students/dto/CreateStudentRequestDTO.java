@@ -2,8 +2,10 @@ package com.sergiomartinez.backendtechnicaltest.students.dto;
 
 import com.sergiomartinez.backendtechnicaltest.courses.dto.CourseDTO;
 import com.sergiomartinez.backendtechnicaltest.payments.dto.PaymentRequestDTO;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
@@ -23,9 +25,9 @@ public record CreateStudentRequestDTO(
         @NotBlank(message = "The phone number is required.")
         @Size(max = 12, message = "The phone number cannot exceed 12 characters.")
         String phone_number,
-        @NotBlank(message = "The birth date is required.")
+        @NotNull(message = "The birth date is required.")
         LocalDate birthdate,
-        @NotBlank(message = "The start date is required.")
+        @NotNull(message = "The start date is required.")
         LocalDate start_date,
         @NotBlank(message = "The address street is required.")
         @Size(max = 255, message = "The address street cannot exceed 255 characters.")
@@ -40,10 +42,11 @@ public record CreateStudentRequestDTO(
         String emergency_contact_name,
         @NotBlank(message = "The emergency contact phone is required.")
         String emergency_contact_phone,
-        @NotBlank(message = "The course is required.")
+        @NotNull(message = "The course is required.")
+        @Valid
         CourseDTO course,
         @Size(max = 50, message = "The notes cannot exceed 50 characters.")
         String notes,
-        @NotBlank(message = "The active is required.")
-        boolean active
+        @NotNull(message = "The active is required.")
+        Boolean active
 ) {}
