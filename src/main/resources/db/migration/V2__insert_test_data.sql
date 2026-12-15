@@ -15,7 +15,7 @@ VALUES
      'Calle Mayor 1', 'Lorca', '30800',
      'Luis Ruiz', '600999111',
      (SELECT course_id FROM courses WHERE name = 'BACKEND'),
-     'Viene recomendada por un exalumno', TRUE),
+     'It is recommended for a former student', TRUE),
 
     ('Carlos', 'Gómez Pérez', 'carlos.gomez@example.com', '611222333', '1995-09-30',
      (CURRENT_DATE - INTERVAL '2 months')::date,
@@ -29,14 +29,14 @@ VALUES
      'Calle Alfonso X 8', 'Cartagena', '30201',
      'Pedro Martín', '622999333',
      (SELECT course_id FROM courses WHERE name = 'FULLSTACK'),
-     'Pide factura de cada pago', TRUE),
+     'Request an invoice for every payment', TRUE),
 
     ('Javier', 'Navarro Gil', 'javier.navarro@example.com', '633444555', '1992-07-05',
      (CURRENT_DATE - INTERVAL '14 months')::date,
      'Plaza de España 3', 'Alicante', '03001',
      'Elena Gil', '633999444',
      (SELECT course_id FROM courses WHERE name = 'FULLSTACK'),
-     'Baja temporal', FALSE),
+     'Temporary leave', FALSE),
 
     ('Marta', 'Sáez Romero', 'marta.saez@example.com', '644555666', '1999-11-15',
      CURRENT_DATE - 3,
@@ -48,17 +48,17 @@ VALUES
 INSERT INTO payments (student_id, amount, status_payment,payment_date, concept)
 VALUES
     ((SELECT student_id FROM students WHERE email = 'ana.ruiz@example.com'),
-     1200.00, 'PAID',CURRENT_DATE - 5, 'Pago completo del curso'),
+     1200.00, 'PAID',CURRENT_DATE - 5, 'Full payment for the course'),
 
     ((SELECT student_id FROM students WHERE email = 'carlos.gomez@example.com'),
-     400.00,'PARTIALLY_PAID', CURRENT_DATE - 55, 'Matrícula'),
+     400.00,'PARTIALLY_PAID', CURRENT_DATE - 55, 'Tuition'),
 
     ((SELECT student_id FROM students WHERE email = 'lucia.martin@example.com'),
-     500.00,'PARTIALLY_PAID', CURRENT_DATE - 170, 'Matrícula'),
+     500.00,'PARTIALLY_PAID', CURRENT_DATE - 170, 'Tuition'),
     ((SELECT student_id FROM students WHERE email = 'lucia.martin@example.com'),
-     500.00, 'PARTIALLY_PAID', CURRENT_DATE - 140, 'Segundo plazo'),
+     500.00, 'PARTIALLY_PAID', CURRENT_DATE - 140, 'Second installment'),
     ((SELECT student_id FROM students WHERE email = 'lucia.martin@example.com'),
-     500.00, 'PARTIALLY_PAID', CURRENT_DATE - 110, 'Tercer plazo');
+     500.00, 'PARTIALLY_PAID', CURRENT_DATE - 110, 'Third installment');
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 

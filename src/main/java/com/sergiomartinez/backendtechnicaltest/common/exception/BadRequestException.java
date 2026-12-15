@@ -1,7 +1,7 @@
 package com.sergiomartinez.backendtechnicaltest.common.exception;
 
 /*
-  lo que envías está mal
+  Thrown when the request data is invalid
 */
 
 public class BadRequestException extends RuntimeException {

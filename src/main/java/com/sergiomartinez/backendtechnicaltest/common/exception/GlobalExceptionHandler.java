@@ -125,7 +125,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(
                 new ErrorResponse(
                         "BAD_REQUEST",
-                        "El cuerpo de la petición no es válido",
+                        "The request body is invalid",
                         HttpStatus.BAD_REQUEST.value(),
                         LocalDateTime.now(),
                         getCorrelationId(request),

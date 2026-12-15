@@ -105,7 +105,6 @@ public class StudentServiceImpl {
         } else if (price.compareTo(amount) > 0) {
             payment.setStatusPayment(StatusPaymentEnum.PARTIALLY_PAID);
             studentDb.setNotes("Remaining to be paid: " + price.subtract(amount));
-            //log.info("Te queda por pagar: {}",price.subtract(amount));
         }else if(amount.equals(BigDecimal.ZERO)) {
             payment.setStatusPayment(StatusPaymentEnum.WITHOUT_PAYING);
             studentDb.setNotes("Awaiting payment");
