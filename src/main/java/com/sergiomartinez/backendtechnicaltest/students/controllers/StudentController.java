@@ -41,7 +41,7 @@ public class StudentController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/pago/{id}")
+    @PostMapping("/pay/{id}")
     public ResponseEntity<?> payStudent(@PathVariable UUID id,
                                          @RequestBody @Valid PaymentRequestDTO paymentRequestDTO) throws Exception {
         return ResponseEntity.status(HttpStatus.OK).body(studentService.makeAPayment(id,paymentRequestDTO));
