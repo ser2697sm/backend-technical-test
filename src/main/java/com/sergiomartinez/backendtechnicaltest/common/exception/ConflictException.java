@@ -2,7 +2,7 @@ package com.sergiomartinez.backendtechnicaltest.common.exception;
 
 
 /*
-  Para cuando algo no existe
+  Thrown when the request conflicts with the current state (e.g. duplicate email).
 */
 
 public class ConflictException extends RuntimeException {
