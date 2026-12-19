@@ -23,19 +23,19 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/api/student"
+                                "/api/student/**"
                         ).hasAnyRole("MANAGER","ASSISTANT")
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/student"
+                                "/api/student/**"
                         ).hasRole("MANAGER")
                         .requestMatchers(
                                 HttpMethod.PUT,
-                                "/api/student"
+                                "/api/student/**"
                         ).hasRole("MANAGER")
                         .requestMatchers(
                                 HttpMethod.DELETE,
-                                "/api/student"
+                                "/api/student/**"
                         ).hasRole("MANAGER")
                         .anyRequest().authenticated()
                 )
