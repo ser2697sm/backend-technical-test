@@ -11,6 +11,6 @@ public record SearchRequestDTO(
         StatusPaymentEnum statusPaymentEnum,
         LocalDate date,
         Integer antique,
-        boolean active
+        Boolean active
 ) {
 }
