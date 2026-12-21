@@ -129,14 +129,12 @@ public class StudentServiceImpl {
     }
 
     public List<StudentResponseDTO> searchStudent(SearchRequestDTO searchRequestDTO) {
-        List<StudentEntity> students = new ArrayList<>();
-        if(searchRequestDTO.active()) {
-            if(searchRequestDTO.name() != null && !searchRequestDTO.name().isBlank()) {
-                String decoded = URLDecoder.decode(searchRequestDTO.name(), StandardCharsets.UTF_8);
-                students = studentRepository.search(decoded);
-            }else if(searchRequestDTO.surname() != null && !searchRequestDTO.surname().isBlank()) {
-                String decoded = URLDecoder.decode(searchRequestDTO.surname(), StandardCharsets.UTF_8);
-                students = studentRepository.search(decoded);
+        List<StudentEntity> students;
+
+            if(isNotBlank(searchRequestDTO.name())) {
+                students = studentRepository.search(searchRequestDTO.name());
+            }else if(isNotBlank(searchRequestDTO.surname())) {
+                students = studentRepository.search(searchRequestDTO.surname());
             }else if(searchRequestDTO.statusPaymentEnum() != null){
                 students = paymentsRepository.findByStatusPayment(searchRequestDTO.statusPaymentEnum())
                         .stream()
@@ -145,12 +143,23 @@ public class StudentServiceImpl {
                         .toList();
             }else if(searchRequestDTO.date() != null) {
                 students = studentRepository.findByStartDate(searchRequestDTO.date());
+            }else {
+                students = studentRepository.findAll();
             }
+
+        if (searchRequestDTO.active() != null) {
+            students = students.stream()
+                    .filter(student -> student.isActive() == searchRequestDTO.active())
+                    .toList();
         }
 
         return students.stream()
                 .map(this::toStudentDto)
                 .toList();
+    }
+
+    private boolean isNotBlank(String value) {
+        return value != null && !value.isBlank();
     }
 
     private StudentEntity editStudentEntity(CreateStudentRequestDTO createStudentRequestDTO, StudentEntity studentDb, CoursesEntity course) {
