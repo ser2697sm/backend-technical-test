@@ -6,14 +6,13 @@ https://trello.com/b/GxXooFFw/backend-technical-test
 
 Once the project is running, you can explore and try the API visually on this page: http://localhost:8080/swagger-ui/index.html
 
-# Stack
+## Stack
 
 - Java 21
 - Spring Boot
 - Spring Security
 - Flyway
 - Validation
-- JWT
 - Maven
 - PostgreSQL
 - JPA
@@ -26,34 +25,40 @@ Create a `.env` file in the root of the project with the following parameters:
 POSTGRES_DB=<your database name>
 POSTGRES_USER=<username>
 POSTGRES_PASSWORD=<password>
-
-JWT_SECRET=your_secret
-JWT_EXPIRATION=86400000
 ```
 
-You need to generate your own `JWT_SECRET`. This is how to do it:
+## Run the project
 
-### Windows
-Run the following in PowerShell:
+Requirements: Docker. You also need Java 21 for option 2.
 
-```powershell
-$bytes = New-Object byte[] 64
-[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-[Convert]::ToBase64String($bytes)
-```
-
-### macOS and Linux
-Run the following in the terminal:
+First, create your `.env` file:
 
 ```bash
-openssl rand -base64 64 | tr -d '\n'
+cp .env.example .env
 ```
 
-Copy the generated value into `JWT_SECRET`.
+### Option 1: Run everything with Docker
 
-
-## Run the project with Docker
+Starts the API and PostgreSQL:
 
 ```bash
 docker compose up --build -d
 ```
+
+### Option 2: Run the API locally
+
+PostgreSQL starts automatically, but Docker must be running:
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+> Do not use both options at the same time: both need port 8080.
+
+### Stop the project
+
+```bash
+docker compose down
+```
+
+Add `-v` to also delete the database data.
