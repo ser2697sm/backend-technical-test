@@ -2,18 +2,10 @@ spring:
   application:
     name: backendtechnicaltest
 
-jwt:
-  secret: ${JWT_SECRET}
-  expiration-minutes: ${JWT_EXPIRATION}
-
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:health_track_db}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:academy_db}
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:postgres}
-
-logging:
-  level:
-    org.springframework.security: DEBUG
 
   jpa:
     open-in-view: false
@@ -24,5 +16,3 @@ logging:
     enabled: true
     locations: classpath:db/migration
 
-server:
-  port: 8080

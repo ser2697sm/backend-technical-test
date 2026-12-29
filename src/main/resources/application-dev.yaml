@@ -1,0 +1,12 @@
+spring:
+  jpa:
+    show-sql: true
+  docker:
+    compose:
+      lifecycle-management: start-only
+      start:
+        arguments: postgres
+
+logging:
+  level:
+    org.springframework.security: DEBUG
