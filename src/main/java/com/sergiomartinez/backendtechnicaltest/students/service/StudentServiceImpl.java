@@ -22,8 +22,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 @Slf4j
@@ -87,33 +85,27 @@ public class StudentServiceImpl {
                 () -> new ResourceNotFoundException("Student not found: " + id));
         List<PaymentsEntity> listPaymentdB = paymentsRepository.findByStudentId(studentDb.getId());
 
-        BigDecimal amount = BigDecimal.ZERO;
+        BigDecimal amount = paymentsRepository.sumAmountByStudentId(studentDb.getId());
 
-        for( PaymentsEntity paymentdB:listPaymentdB) {
-            amount = paymentdB.getAmount().add(amount);
-        }
+//        for( PaymentsEntity paymentdB:listPaymentdB) {
+//            amount = paymentdB.getAmount().add(amount);
+//        }
+
+
 
         PaymentsEntity payment = buildPayment(studentDb,paymentDto);
         amount = paymentDto.amount().add(amount);
         BigDecimal price = studentDb.getCourse().getPrice();
 
         if(amount.compareTo(price) > 0) {
-            throw new BadRequestException("You cannot pay beyond the assigned course; there is no extra charge. : " + amount.subtract(price) + "€");
-        }else if(price.equals(amount)) {
-            payment.setStatusPayment(StatusPaymentEnum.PAID);
-            studentDb.setNotes("Paid");
-        } else if (price.compareTo(amount) > 0) {
-            payment.setStatusPayment(StatusPaymentEnum.PARTIALLY_PAID);
-            studentDb.setNotes("Remaining to be paid: " + price.subtract(amount));
-        }else if(amount.equals(BigDecimal.ZERO)) {
-            payment.setStatusPayment(StatusPaymentEnum.WITHOUT_PAYING);
-            studentDb.setNotes("Awaiting payment");
+            throw new BadRequestException("Total payments would exceed the course price by " + amount.subtract(price) + " €.");
         }
 
-        paymentsRepository.save(payment);
-        studentRepository.save(studentDb);
+        BigDecimal remainingAmount = price.subtract(amount);
 
-        return toPaymentDto(studentDb.getName(),studentDb.getCourse().getName(),payment);
+        paymentsRepository.save(payment);
+
+        return toPaymentDto(studentDb.getName(),studentDb.getCourse().getName(),payment,StatusPaymentEnum.calculate(price, amount),remainingAmount);
     }
 
 
@@ -136,11 +128,7 @@ public class StudentServiceImpl {
             }else if(isNotBlank(searchRequestDTO.surname())) {
                 students = studentRepository.search(searchRequestDTO.surname());
             }else if(searchRequestDTO.statusPaymentEnum() != null){
-                students = paymentsRepository.findByStatusPayment(searchRequestDTO.statusPaymentEnum())
-                        .stream()
-                        .map(PaymentsEntity::getStudent)
-                        .distinct()
-                        .toList();
+                students = studentRepository.findByPaymentStatus(searchRequestDTO.statusPaymentEnum().name());
             }else if(searchRequestDTO.date() != null) {
                 students = studentRepository.findByStartDate(searchRequestDTO.date());
             }else {
@@ -184,11 +172,23 @@ public class StudentServiceImpl {
     private StudentResponseDTO toStudentDto(StudentEntity student) {
 
         List<PaymentBasicResponseDTO> listPayment = new ArrayList<>();
+
+        BigDecimal totalPaid = BigDecimal.ZERO;
+
+        for (PaymentsEntity payment:student.getPayments()) {
+            totalPaid = totalPaid.add(payment.getAmount());
+        }
+
+        BigDecimal refundAmount = totalPaid.subtract(student.getCourse().getPrice());
+
+        if (refundAmount.compareTo(BigDecimal.ZERO) < 0) {
+            refundAmount = BigDecimal.ZERO;
+        }
+
             student.getPayments().forEach(payments -> {
                 listPayment.add(new PaymentBasicResponseDTO(
                         payments.getId(),
                         payments.getAmount(),
-                        payments.getStatusPayment(),
                         payments.getPaymentDate(),
                         payments.getConcept()
                 ));
@@ -212,7 +212,8 @@ public class StudentServiceImpl {
                 student.getNotes(),
                 student.isActive(),
                 student.getCreatedAt(),
-                student.getUpdatedAt()
+                student.getUpdatedAt(),
+                refundAmount
         );
     }
 
@@ -242,21 +243,21 @@ public class StudentServiceImpl {
         return new PaymentBasicResponseDTO(
                 payment.getId(),
                 payment.getAmount(),
-                payment.getStatusPayment(),
                 payment.getPaymentDate(),
                 payment.getConcept()
         );
     }
 
-    private PaymentResponseDTO toPaymentDto(String name, CourseNameEnum courseNameEnum, PaymentsEntity payment) {
+    private PaymentResponseDTO toPaymentDto(String name, CourseNameEnum courseNameEnum, PaymentsEntity payment, StatusPaymentEnum statusPaymentEnum, BigDecimal remainingAmount) {
         return new PaymentResponseDTO(
                 payment.getId(),
                 name,
                 courseNameEnum,
                 payment.getAmount(),
-                payment.getStatusPayment(),
+                statusPaymentEnum,
                 payment.getPaymentDate(),
-                payment.getConcept()
+                payment.getConcept(),
+                remainingAmount
         );
     }
 

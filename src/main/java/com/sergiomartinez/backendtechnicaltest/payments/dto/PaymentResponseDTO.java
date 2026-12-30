@@ -14,6 +14,7 @@ public record PaymentResponseDTO(
         BigDecimal amount,
         StatusPaymentEnum statusPayment,
         LocalDate paymentDate,
-        String concept
+        String concept,
+        BigDecimal remainingAmount
 ) {
 }

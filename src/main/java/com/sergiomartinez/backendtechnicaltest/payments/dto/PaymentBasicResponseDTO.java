@@ -10,7 +10,6 @@ import java.util.UUID;
 public record PaymentBasicResponseDTO(
         UUID idPayment,
         BigDecimal amount,
-        StatusPaymentEnum statusPayment,
         LocalDate paymentDate,
         String concept
 ) {
