@@ -31,10 +31,6 @@ public class PaymentsEntity {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
 
-    @Column(nullable = false, length = 20)
-    @Enumerated(EnumType.STRING)
-    private StatusPaymentEnum statusPayment;
-
     @Column(nullable = false)
     private LocalDate paymentDate;
 

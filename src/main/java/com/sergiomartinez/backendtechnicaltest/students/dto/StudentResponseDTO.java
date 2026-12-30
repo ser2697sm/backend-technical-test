@@ -4,6 +4,7 @@ import com.sergiomartinez.backendtechnicaltest.courses.CourseNameEnum;
 import com.sergiomartinez.backendtechnicaltest.courses.entity.CoursesEntity;
 import com.sergiomartinez.backendtechnicaltest.payments.dto.PaymentBasicResponseDTO;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -27,5 +28,6 @@ public record StudentResponseDTO(
         String notes,
         boolean active,
         OffsetDateTime createdAt,
-        OffsetDateTime updatedAt
+        OffsetDateTime updatedAt,
+        BigDecimal refundAmount
 ) {}

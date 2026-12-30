@@ -62,3 +62,7 @@ docker compose down
 ```
 
 Add `-v` to also delete the database data.
+
+## Design decisions
+- If a payment is higher than the remaining amount, it is rejected with a 400 error.
+- If a student changes courses and the amount they have paid exceeds the cost of the course, the difference is refunded.The API returns it in `refundAmount`, but the refund is made outside the application.

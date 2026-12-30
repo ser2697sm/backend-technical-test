@@ -1,0 +1,1 @@
+ALTER TABLE payments DROP COLUMN status_payment;
